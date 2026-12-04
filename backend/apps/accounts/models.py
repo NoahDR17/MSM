@@ -57,3 +57,10 @@ class User(AbstractUser):
 
     def __str__(self) -> str:
         return self.email
+
+    def save(self, *args, **kwargs) -> None:
+        # allauth and the admin create users without going through UserManager, so the
+        # email is lower-cased here too: one person can't end up with two accounts.
+        if self.email:
+            self.email = self.email.strip().lower()
+        super().save(*args, **kwargs)
