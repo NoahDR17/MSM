@@ -1,5 +1,10 @@
 import { Navigate, Route, Routes } from "react-router";
 
+import AppShell from "./components/AppShell";
+import ClientDetailPage from "./pages/clients/ClientDetailPage";
+import ClientsPage from "./pages/clients/ClientsPage";
+import EditClientPage from "./pages/clients/EditClientPage";
+import NewClientPage from "./pages/clients/NewClientPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -30,7 +35,13 @@ export default function App() {
 
       {/* Logged in and set up */}
       <Route element={<RequireAuth />}>
-        <Route path="/" element={<HomePage />} />
+        <Route element={<AppShell />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/clients" element={<ClientsPage />} />
+          <Route path="/clients/new" element={<NewClientPage />} />
+          <Route path="/clients/:id" element={<ClientDetailPage />} />
+          <Route path="/clients/:id/edit" element={<EditClientPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

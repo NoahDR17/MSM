@@ -12,4 +12,5 @@ urlpatterns = [
     # In headless-only mode this only holds what allauth still needs server-side.
     path("accounts/", include("allauth.urls")),
     path("api/", include("apps.businesses.urls")),
+    path("api/", include("apps.clients.urls")),
 ]
