@@ -107,3 +107,38 @@ export const VALETING_PRESET = {
   })),
   default_travel_buffer_mins: 20,
 };
+
+export const SAM = {
+  id: 7,
+  name: "Sam Jones",
+  phone: "+447700900123",
+  email: "",
+  address_line1: "1 High Street",
+  address_line2: "",
+  town: "Liverpool",
+  postcode: "L1 8JQ",
+  notes: "Gate code 1234",
+  do_not_contact: false,
+  source: "manual",
+  archived: false,
+  archived_at: null,
+  assets: [
+    {
+      id: 3,
+      kind: "vehicle",
+      label: "AB12CDE",
+      size: "medium",
+      details: { colour: "Blue", make: "Ford" },
+      notes: "",
+    },
+  ],
+  created_at: "2026-12-04T12:00:00Z",
+  updated_at: "2026-12-04T12:00:00Z",
+};
+
+/** Logged in, set up, with the valeting preset: what every client screen needs. */
+export const LOGGED_IN_ROUTES: Record<string, [number, unknown]> = {
+  [`GET ${AUTH}/session`]: [200, LOGGED_IN],
+  "GET /api/business/": [200, BUSINESS],
+  "GET /api/presets/": [200, [VALETING_PRESET]],
+};

@@ -1,10 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 
 import { logout } from "../api/auth";
 import { useBusiness } from "../auth/session";
-import { Button, Page } from "../components/ui";
+import { Button } from "../components/ui";
 
 /** Placeholder home until the Today screen arrives in milestone 5. */
 export default function HomePage() {
@@ -24,14 +24,20 @@ export default function HomePage() {
   }
 
   return (
-    <Page title={business?.name ?? "Your business"}>
+    <div className="flex flex-col gap-5">
+      <h1 className="text-2xl font-bold text-slate-900">{business?.name ?? "Your business"}</h1>
       <p className="text-slate-600">
-        You're all set up as a {business?.trade_preset_name.toLowerCase()} business. Clients and
-        vehicles come next.
+        Your calendar and today's jobs will appear here. For now, start adding your customers.
       </p>
+      <Link
+        to="/clients/new"
+        className="rounded-lg bg-sky-700 px-4 py-3 text-center text-base font-semibold text-white"
+      >
+        Add a client
+      </Link>
       <Button type="button" variant="secondary" loading={loggingOut} onClick={handleLogout}>
         Log out
       </Button>
-    </Page>
+    </div>
   );
 }
