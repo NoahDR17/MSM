@@ -1,37 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
-import { apiFetch } from "./api/client";
-
-type Health = { status: "ok" | "error"; database: string };
-
-function ApiStatus() {
-  const { data, isPending, isError } = useQuery({
-    queryKey: ["health"],
-    queryFn: () => apiFetch<Health>("/health/"),
-  });
-
-  if (isPending) return <p className="text-slate-500">Checking the API…</p>;
-  if (isError || data.status !== "ok") {
-    return <p className="font-medium text-red-600">API unreachable. Is Django running?</p>;
-  }
-  return <p className="font-medium text-emerald-600">API connected</p>;
-}
-
-function Home() {
-  return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-bold text-slate-900">Mobile Service Manager</h1>
-      <p className="text-slate-600">Milestone 1: the foundations are in place.</p>
-      <ApiStatus />
-    </main>
-  );
-}
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
+import SetupWizardPage from "./pages/SetupWizardPage";
+import SignupPage from "./pages/SignupPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import { RequireAuth, RequireGuest } from "./routes/guards";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      {/* Logged-out pages */}
+      <Route element={<RequireGuest />}>
+        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password/:key" element={<ResetPasswordPage />} />
+      </Route>
+
+      {/* Opened from an email, so it works whether or not someone is logged in */}
+      <Route path="/verify-email/:key" element={<VerifyEmailPage />} />
+
+      {/* Logged in, setup not finished */}
+      <Route element={<RequireAuth mode="setup" />}>
+        <Route path="/setup" element={<SetupWizardPage />} />
+      </Route>
+
+      {/* Logged in and set up */}
+      <Route element={<RequireAuth />}>
+        <Route path="/" element={<HomePage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

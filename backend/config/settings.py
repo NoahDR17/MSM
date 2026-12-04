@@ -39,9 +39,14 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Third party
     "rest_framework",
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
     # Local
     "apps.core",
     "apps.accounts",
+    "apps.businesses",
+    "apps.scheduling",
 ]
 
 MIDDLEWARE = [
@@ -52,6 +57,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -89,6 +95,46 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+AUTHENTICATION_BACKENDS = [
+    # Django admin login
+    "django.contrib.auth.backends.ModelBackend",
+    # allauth: email login, verification checks, rate limits
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+# --- django-allauth (headless) --------------------------------------------------------
+# The React app drives every screen; allauth only provides the JSON API under
+# /api/auth/browser/v1/... and sends the emails. Links in emails point at React pages.
+
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None  # our User has no username
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]  # one password box; the form shows it
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"  # unverified accounts can't log in
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True  # same browser: verifying logs you straight in
+ACCOUNT_SESSION_REMEMBER = True
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "Mobile Service Manager: "
+# allauth's defaults already cover these; they are written out so the limits are visible.
+# Rate limits are counted in Django's cache (per process in development; a shared cache
+# such as Redis is needed in production, set up at milestone 9).
+ACCOUNT_RATE_LIMITS = {
+    "login": "30/m/ip",
+    "login_failed": "10/m/ip,5/5m/key",
+    "signup": "20/m/ip",
+    "confirm_email": "1/3m/key",
+    "reset_password": "20/m/ip,5/m/key",
+    "reset_password_from_key": "20/m/ip",
+}
+
+HEADLESS_ONLY = True
+HEADLESS_CLIENTS = ("browser",)  # cookie sessions only; no app tokens
+HEADLESS_FRONTEND_URLS = {
+    "account_confirm_email": f"{FRONTEND_URL}/verify-email/{{key}}",
+    "account_reset_password": f"{FRONTEND_URL}/forgot-password",
+    "account_reset_password_from_key": f"{FRONTEND_URL}/reset-password/{{key}}",
+    "account_signup": f"{FRONTEND_URL}/signup",
+}
 
 # --- Time -----------------------------------------------------------------------------
 # Store everything in UTC; show it in each business's own timezone.
